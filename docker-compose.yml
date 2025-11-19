@@ -12,10 +12,10 @@ services:
       MYSQL_USER: ${DB_USER}
       MYSQL_PASSWORD: ${DB_PASSWORD}
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 5s
+      test: ["CMD-SHELL", "mysqladmin ping -u root -p$${MYSQL_ROOT_PASSWORD} || exit 1"]
+      interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
     volumes:
       - db_data:/var/lib/mysql
 
@@ -47,6 +47,18 @@ services:
       PMA_HOST: db
     ports:
       - "8081:80"
+
+  wiki:
+    image: ghcr.io/requarks/wiki:2
+    container_name: wiki
+    ports:
+      - "3001:3000"
+
+  grafana:
+    image: grafana/grafana:10
+    container_name: grafana
+    ports:
+      - "3002:3000"
 
 volumes:
   db_data:
